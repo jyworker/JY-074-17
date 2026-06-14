@@ -86,6 +86,16 @@ public class BarRenderer3DTest {
         assertFalse(r1.equals(r2));
         r2.setTopColorSource(new StandardCategoryColorSource(Color.YELLOW));
         assertTrue(r1.equals(r2));
+
+        r1.setCornerRadius(0.1);
+        assertFalse(r1.equals(r2));
+        r2.setCornerRadius(0.1);
+        assertTrue(r1.equals(r2));
+
+        r1.setCornerSegments(8);
+        assertFalse(r1.equals(r2));
+        r2.setCornerSegments(8);
+        assertTrue(r1.equals(r2));
         
         // notify
         r1.setNotify(false);

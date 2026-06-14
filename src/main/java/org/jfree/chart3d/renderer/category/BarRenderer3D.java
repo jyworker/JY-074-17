@@ -97,7 +97,11 @@ public class BarRenderer3D extends AbstractCategoryRenderer3D
      * bar top is always drawn using the series paint.
      */
     private CategoryColorSource topColorSource;
-        
+
+    private double cornerRadius;
+
+    private int cornerSegments;
+    
     /**
      * Creates a new renderer with default attribute values.
      */
@@ -107,6 +111,8 @@ public class BarRenderer3D extends AbstractCategoryRenderer3D
         this.barZWidth = 0.5;
         this.baseColorSource = new StandardCategoryColorSource(Color.WHITE);
         this.topColorSource = new StandardCategoryColorSource(Color.BLACK);
+        this.cornerRadius = 0.0;
+        this.cornerSegments = 4;
     }
     
     /**
@@ -240,6 +246,24 @@ public class BarRenderer3D extends AbstractCategoryRenderer3D
         fireChangeEvent(true);
     }
 
+    public double getCornerRadius() {
+        return this.cornerRadius;
+    }
+
+    public void setCornerRadius(double cornerRadius) {
+        this.cornerRadius = cornerRadius;
+        fireChangeEvent(true);
+    }
+
+    public int getCornerSegments() {
+        return this.cornerSegments;
+    }
+
+    public void setCornerSegments(int cornerSegments) {
+        this.cornerSegments = cornerSegments;
+        fireChangeEvent(true);
+    }
+
     /**
      * Returns the range of values that will be required on the value axis
      * to see all the data from the dataset.  We override the method to 
@@ -360,7 +384,8 @@ public class BarRenderer3D extends AbstractCategoryRenderer3D
             topColor = color;
         }
         Object3D bar = Object3D.createBar(xxw, xzw, xx, yy, zz, basew, 
-                color, baseColor, topColor, inverted);
+                color, baseColor, topColor, inverted, this.cornerRadius, 
+                this.cornerSegments);
         KeyedValues3DItemKey itemKey = new KeyedValues3DItemKey(seriesKey, 
                 rowKey, columnKey);
         bar.setProperty(Object3D.ITEM_KEY, itemKey);
@@ -454,6 +479,12 @@ public class BarRenderer3D extends AbstractCategoryRenderer3D
             return false;
         }
         if (!ObjectUtils.equals(this.topColorSource, that.topColorSource)) {
+            return false;
+        }
+        if (this.cornerRadius != that.cornerRadius) {
+            return false;
+        }
+        if (this.cornerSegments != that.cornerSegments) {
             return false;
         }
         return super.equals(obj);

@@ -89,6 +89,10 @@ public class BarXYZRenderer extends AbstractXYZRenderer implements XYZRenderer,
      */
     private XYZColorSource topColorSource;
 
+    private double cornerRadius;
+
+    private int cornerSegments;
+
     /**
      * Creates a new default instance.
      */
@@ -98,7 +102,8 @@ public class BarXYZRenderer extends AbstractXYZRenderer implements XYZRenderer,
         this.barZWidth = 0.8;
         this.baseColorSource = new StandardXYZColorSource(Color.WHITE);
         this.topColorSource = new StandardXYZColorSource(Color.BLACK);
-        
+        this.cornerRadius = 0.0;
+        this.cornerSegments = 4;
     }
     
     /** 
@@ -226,6 +231,24 @@ public class BarXYZRenderer extends AbstractXYZRenderer implements XYZRenderer,
         fireChangeEvent(true);
     }
 
+    public double getCornerRadius() {
+        return this.cornerRadius;
+    }
+
+    public void setCornerRadius(double cornerRadius) {
+        this.cornerRadius = cornerRadius;
+        fireChangeEvent(true);
+    }
+
+    public int getCornerSegments() {
+        return this.cornerSegments;
+    }
+
+    public void setCornerSegments(int cornerSegments) {
+        this.cornerSegments = cornerSegments;
+        fireChangeEvent(true);
+    }
+
     /**
      * Returns the range that needs to be set on the x-axis in order for this
      * renderer to be able to display all the data in the supplied dataset.
@@ -349,7 +372,8 @@ public class BarXYZRenderer extends AbstractXYZRenderer implements XYZRenderer,
         Object3D bar = Object3D.createBar(wx1 - wx0, wz1 - wz0, 
                 ((wx0 + wx1) / 2.0) + xOffset, wy1 + yOffset, 
                 ((wz0 + wz1) / 2.0) + zOffset, wy0 + yOffset, color, 
-                baseColor, topColor, inverted);
+                baseColor, topColor, inverted, this.cornerRadius, 
+                this.cornerSegments);
         world.add(bar);
     }
 
@@ -382,6 +406,12 @@ public class BarXYZRenderer extends AbstractXYZRenderer implements XYZRenderer,
             return false;
         }
         if (!ObjectUtils.equals(this.topColorSource, that.topColorSource)) {
+            return false;
+        }
+        if (this.cornerRadius != that.cornerRadius) {
+            return false;
+        }
+        if (this.cornerSegments != that.cornerSegments) {
             return false;
         }
         return super.equals(obj);

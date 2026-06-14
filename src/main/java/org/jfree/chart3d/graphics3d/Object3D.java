@@ -742,6 +742,104 @@ public class Object3D {
     public static Object3D createBar(double xWidth, double zWidth, double x, 
             double y, double z, double zero, Color barColor, Color baseColor,
             Color topColor, boolean inverted) {
+        return createBar(xWidth, zWidth, x, y, z, zero, barColor, baseColor,
+                topColor, inverted, 0.0, 4);
+    }
+
+    public static Object3D createBar(double xWidth, double zWidth, double x, 
+            double y, double z, double zero, Color barColor, Color baseColor,
+            Color topColor, boolean inverted, double cornerRadius, 
+            int cornerSegments) {
+        Args.nullNotPermitted(barColor, "barColor");
+        if (cornerRadius <= 0.0 || cornerSegments < 1) {
+            return createBarSimple(xWidth, zWidth, x, y, z, zero, barColor,
+                    baseColor, topColor, inverted);
+        }
+        Color c0 = baseColor;
+        Color c1 = topColor;
+        if (inverted) {
+            Color cc = c1;
+            c1 = c0;
+            c0 = cc;
+        }
+        Object3D bar = new Object3D(barColor);
+        if (c0 != null) {
+            bar.setProperty(COLOR_PREFIX + "c0", c0);
+        }
+        if (c1 != null) {
+            bar.setProperty(COLOR_PREFIX + "c1", c1);
+        }
+        double xdelta = xWidth / 2.0;
+        double zdelta = zWidth / 2.0;
+        double cr = Math.min(cornerRadius, Math.min(xdelta, zdelta));
+
+        double[] cornerX = new double[] {x - xdelta + cr, x + xdelta - cr, 
+                x + xdelta - cr, x - xdelta + cr};
+        double[] cornerZ = new double[] {z - zdelta + cr, z - zdelta + cr, 
+                z + zdelta - cr, z + zdelta - cr};
+        double[] arcStartAngle = new double[] {Math.PI, 1.5 * Math.PI, 0.0, 
+                0.5 * Math.PI};
+
+        int totalProfilePts = 4 + 4 * cornerSegments;
+
+        int[] bottomIndices = new int[totalProfilePts];
+        int[] topIndices = new int[totalProfilePts];
+        int vIdx = 0;
+        for (int corner = 0; corner < 4; corner++) {
+            double cx = cornerX[corner];
+            double cz = cornerZ[corner];
+            double startAngle = arcStartAngle[corner];
+            for (int s = 0; s <= cornerSegments; s++) {
+                double angle = startAngle + (0.5 * Math.PI * s) / cornerSegments;
+                double px = cx + cr * Math.cos(angle);
+                double pz = cz + cr * Math.sin(angle);
+                bar.addVertex(new Point3D(px, zero, pz));
+                bottomIndices[vIdx] = vIdx;
+                bar.addVertex(new Point3D(px, y, pz));
+                topIndices[vIdx] = vIdx + 1;
+                vIdx += 2;
+            }
+        }
+
+        for (int i = 0; i < totalProfilePts; i++) {
+            int next = (i + 1) % totalProfilePts;
+            int b0 = bottomIndices[i];
+            int b1 = bottomIndices[next];
+            int t0 = topIndices[i];
+            int t1 = topIndices[next];
+            bar.addFace(new Face(bar, new int[] {b0, b1, t1, t0}));
+            bar.addFace(new Face(bar, new int[] {t0, t1, b1, b0}));
+        }
+
+        int[] topFaceVerts = new int[totalProfilePts];
+        int[] bottomFaceVerts = new int[totalProfilePts];
+        for (int i = 0; i < totalProfilePts; i++) {
+            topFaceVerts[i] = topIndices[i];
+            bottomFaceVerts[i] = bottomIndices[i];
+        }
+
+        if (c1 != null) {
+            bar.addFace(new TaggedFace(bar, topFaceVerts, "c1"));
+        } else {
+            bar.addFace(new Face(bar, topFaceVerts));
+        }
+
+        int[] bottomReversed = new int[totalProfilePts];
+        for (int i = 0; i < totalProfilePts; i++) {
+            bottomReversed[i] = bottomFaceVerts[totalProfilePts - 1 - i];
+        }
+        if (c0 != null) {
+            bar.addFace(new TaggedFace(bar, bottomReversed, "c0"));
+        } else {
+            bar.addFace(new Face(bar, bottomReversed));
+        }
+
+        return bar;
+    }
+
+    private static Object3D createBarSimple(double xWidth, double zWidth, 
+            double x, double y, double z, double zero, Color barColor, 
+            Color baseColor, Color topColor, boolean inverted) {
         Args.nullNotPermitted(barColor, "barColor");
         Color c0 = baseColor;
         Color c1 = topColor;
